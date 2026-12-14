@@ -1,12 +1,27 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 
 function Typeahead() {
     const [inputValue, setInputValue] = useState('');
     const [results, setResults] = useState<string[]>([]);
     const [isOpen, setIsOpen] = useState(false);
+    const [activeIndex, setActiveIndex] = useState(-1);
+
     const handleSelect = (state: string) => {
         setInputValue(state);
         setIsOpen(false);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            setActiveIndex((prev) => (prev + 1) % results.length);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            setActiveIndex((prev) => (prev <= 0 ? results.length - 1 : prev - 1));
+        } else if (e.key === 'Enter' && activeIndex >= 0) {
+            e.preventDefault();
+            handleSelect(results[activeIndex]);
+        }
     };
 
     useEffect(() => {
@@ -24,12 +39,18 @@ function Typeahead() {
                     setInputValue(e.target.value);
                     setIsOpen(true);
                 }}
+                onKeyDown={handleKeyDown}
                 placeholder="Search a US state"
             />
             {isOpen && results.length > 0 && (
                 <ul>
-                    {results.map((state) => (
-                        <li key={state} onClick={() => handleSelect(state)}>
+                    {results.map((state, index) => (
+                        <li
+                            key={state}
+                            onClick={() => handleSelect(state)}
+                            onMouseEnter={() => setActiveIndex(index)}
+                            className={index === activeIndex ? 'active' : ''}
+                        >
                             {state}
                         </li>
                     ))}
