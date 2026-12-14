@@ -1,4 +1,5 @@
 import { useEffect, useState, type KeyboardEvent } from "react";
+import './Typeahead.css';
 
 function Typeahead() {
     const [inputValue, setInputValue] = useState('');
@@ -49,9 +50,10 @@ function Typeahead() {
     }, [inputValue]);
 
     return (
-        <div>
+        <div className="typeahead">
             <input
                 type="text"
+                className="typeahead-input"
                 value={inputValue}
                 onChange={(e) => {
                     setInputValue(e.target.value);
@@ -63,7 +65,7 @@ function Typeahead() {
                 placeholder="Search a US state"
             />
             {isOpen && results.length > 0 && (
-                <ul>
+                <ul className="typeahead-list">
                     {results.map((state, index) => (
                         <li
                             key={state}
