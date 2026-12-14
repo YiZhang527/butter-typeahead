@@ -11,7 +11,7 @@ app.get('/api/health', (req, res) => {
 app.get('/api/states', (req, res) => {
     const searchText = req.query.q
     if (typeof searchText !== 'string' || searchText.length > 50) {
-        res.status(400).json({ error: 'Ivalid query' });
+        res.status(400).json({ error: 'Ivalid Query' });
         return;
     }
     
