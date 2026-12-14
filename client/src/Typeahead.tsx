@@ -28,9 +28,21 @@ function Typeahead() {
     };
 
     useEffect(() => {
-        fetch(`/api/states?q=${encodeURIComponent(inputValue)}`)
-            .then((res) => res.json())
-            .then((data) => setResults(data));
+        const controller = new AbortController();
+
+        const timer = setTimeout(() => {
+            fetch(`/api/states?q=${encodeURIComponent(inputValue)}`, {
+                signal: controller.signal,
+            })
+                .then((res) => res.json())
+                .then((data) => setResults(data))
+                .catch(() => {});
+        }, 250);
+
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
     }, [inputValue]);
 
     return (
