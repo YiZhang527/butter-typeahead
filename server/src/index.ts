@@ -1,6 +1,6 @@
 import express from 'express';
 import { STATES } from './states';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import path from 'path';
 
 const app = express();
@@ -20,9 +20,9 @@ app.get('/api/health', (req, res) => {
 });
 
 app.get('/api/states', (req, res) => {
-    const searchText = req.query.q
+    const searchText = req.query.q;
     if (typeof searchText !== 'string' || searchText.length > 50) {
-        res.status(400).json({ error: 'Ivalid Query' });
+        res.status(400).json({ error: 'Invalid query' });
         return;
     }
     
@@ -35,10 +35,10 @@ app.get('/api/states', (req, res) => {
     const results = STATES
         .filter((state) => state.toLowerCase().includes(normalized))
         .sort()
-        .slice(0,8);
+        .slice(0, 8);
     
     res.json(results);
-})
+});
 
 app.post('/emails', emailLimiter, async (req, res) => {
     const { to, subject, body } = req.body ?? {};
@@ -90,7 +90,7 @@ app.post('/emails', emailLimiter, async (req, res) => {
         console.error(error);
         res.status(500).json({ error: 'Failed to send email' });
     }
-})
+});
 
 app.use(express.static(path.join(__dirname, '../../client/dist')));
 
