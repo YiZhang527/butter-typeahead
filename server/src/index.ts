@@ -1,6 +1,7 @@
 import express from 'express';
 import { STATES } from './states';
 import rateLimit from 'express-rate-limit';
+import path from 'path';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -90,6 +91,8 @@ app.post('/emails', emailLimiter, async (req, res) => {
         res.status(500).json({ error: 'Failed to send email' });
     }
 })
+
+app.use(express.static(path.join(__dirname, '../../client/dist')));
 
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
