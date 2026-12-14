@@ -24,6 +24,9 @@ function Typeahead() {
         } else if (e.key === 'Enter' && activeIndex >= 0) {
             e.preventDefault();
             handleSelect(results[activeIndex]);
+        } else if (e.key === 'Escape') {
+            setIsOpen(false);
+            setActiveIndex(-1);
         }
     };
 
