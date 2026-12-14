@@ -9,9 +9,12 @@ function Typeahead() {
     const handleSelect = (state: string) => {
         setInputValue(state);
         setIsOpen(false);
+        setActiveIndex(-1);
     };
 
     const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+        if (!isOpen || results.length === 0) return;
+
         if (e.key === 'ArrowDown') {
             e.preventDefault();
             setActiveIndex((prev) => (prev + 1) % results.length);
@@ -38,6 +41,7 @@ function Typeahead() {
                 onChange={(e) => {
                     setInputValue(e.target.value);
                     setIsOpen(true);
+                    setActiveIndex(-1);
                 }}
                 onKeyDown={handleKeyDown}
                 placeholder="Search a US state"
