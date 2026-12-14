@@ -1,10 +1,18 @@
 import express from 'express';
 import { STATES } from './states';
+import rateLimit from 'express-rate-limit';
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json({ limit: '10kb' }));
+
+const emailLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    message: { error: 'Too many requests, please try again later' },
+});
 
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
@@ -31,7 +39,7 @@ app.get('/api/states', (req, res) => {
     res.json(results);
 })
 
-app.post('/emails', async (req, res) => {
+app.post('/emails', emailLimiter, async (req, res) => {
     const { to, subject, body } = req.body ?? {};
     if (
         typeof to !== 'string' ||
@@ -54,7 +62,7 @@ app.post('/emails', async (req, res) => {
         res.status(400).json({ error: 'Subject and body must be non-empty and not too long' });
         return;
     }
-    
+
     try {
         const response = await fetch('https://api.brevo.com/v3/smtp/email', {
             method: 'POST',
