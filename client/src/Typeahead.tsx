@@ -59,6 +59,7 @@ function Typeahead() {
                     setActiveIndex(-1);
                 }}
                 onKeyDown={handleKeyDown}
+                onBlur={() => setIsOpen(false)}
                 placeholder="Search a US state"
             />
             {isOpen && results.length > 0 && (
@@ -66,7 +67,10 @@ function Typeahead() {
                     {results.map((state, index) => (
                         <li
                             key={state}
-                            onClick={() => handleSelect(state)}
+                            onMouseDown={(e) => {
+                                e.preventDefault();
+                                handleSelect(state);
+                            }}
                             onMouseEnter={() => setActiveIndex(index)}
                             className={index === activeIndex ? 'active' : ''}
                         >
